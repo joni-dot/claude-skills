@@ -1,0 +1,37 @@
+# <Project> <step> – shared brief for parallel agents
+
+App: <absolute project path> (<stack, e.g. Laravel 13, Inertia v3, Vue 3 + TS, Tailwind 4, PostgreSQL 18, Sail/Docker>).
+Branch `<branch>` is checked out. Do NOT commit, push, switch branches, or run `git stash` or `git checkout -- .`.
+Read CLAUDE.md first and follow it. Copy the style of the existing code closest to your part: <2–4 example files>.
+
+## User decisions
+- <each decision, in the user's terms>
+
+## Foundation already built (don't redesign it; small fixes are fine, but mention them in your report)
+- <migrations: tables and the meaning of non-obvious columns>
+- <models, relations, factories and their states>
+- <the class(es) where the business rules live: THE ONLY PLACE for those rules; never re-implement them in PHP or TypeScript>
+- <policy methods>
+- <seeded records for browser tests, and which agent uses which>
+
+## Working next to other agents in the same folder
+- <Agent A: part>. <Agent B: part>. <Agent C: part>.
+- Shared files: <list>. Edit them with small, unique Edit-tool replacements. If an edit fails because the file changed, read it again and retry. Never rewrite or reformat a whole shared file.
+- Do NOT edit README.md or CLAUDE.md. Put the documentation you'd add (plain language, short) in your final report.
+- Tests, on YOUR OWN database (created on first use): `bin/agent-test <your name> --filter=<Class>`. Never run plain `sail artisan test` or `composer ci:check`; they use the shared `testing` database.
+- PHPStan: `./vendor/bin/sail composer exec phpstan -- analyse --no-progress --memory-limit=1G`. Errors in other agents' files aren't yours to fix.
+- TypeScript: `./vendor/bin/sail pnpm run types:check`.
+- Format and lint only your own files: `bin/lint-files <files...>`.
+- `TranslationsTest` may fail because of another agent's unfinished texts; make sure none of the failures are yours.
+- Browser tests: `bin/browser-test <your spec path>`. It waits while another agent's run is going on. The run builds the frontend; if the build fails in someone else's file, wait a minute and retry. Don't fix other agents' files.
+- If a result makes no sense, run `bin/sync-check --fix` (Docker Desktop sometimes misses an edit). Never run `sail down`.
+- Wayfinder helpers are generated: `./vendor/bin/sail artisan wayfinder:generate --with-form`. Don't edit them by hand.
+- <data-format conventions, e.g. dates travel as "YYYY-MM-DD" and are shown with formatDate() from resources/js/lib/format.ts>
+
+## Final report (your last message, which the lead reads)
+- files created and changed
+- decisions you made and why
+- test commands you ran, with results (feature, PHPStan, TypeScript, browser)
+- anything unfinished or worrying, including things another agent should know
+- a short security check and a short performance check (with numbers when you measured)
+- the README text you suggest

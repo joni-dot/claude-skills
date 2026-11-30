@@ -1,0 +1,44 @@
+# Claude Code skills
+
+Skills for [Claude Code](https://claude.com/claude-code) that grew out of building [Procurement Hyperspace](https://github.com/joni-dot/laravel-procurement-hyperspace), a Laravel app, with Claude as the main developer. Each rule in them is there because something went wrong once without it.
+
+A skill is a folder with a `SKILL.md` file: instructions Claude loads when a task matches the skill's description. These three cover the full path of a big change, from building it to merging it:
+
+```
+parallel-build ──► ship-step ──► (review-step runs as step 2) ──► pull request ──► merge when you ask
+```
+
+| Skill | Use it when | What it does |
+| --- | --- | --- |
+| [parallel-build](skills/parallel-build/SKILL.md) | Building a roadmap step or a feature that needs database, server and pages | Asks all your decisions in one go, builds the shared foundation itself (schema, models, business rules), then splits the rest between 2–4 agents working in parallel, each with its own files and test database. Puts the results together and checks the security-relevant code itself. |
+| [review-step](skills/review-step/SKILL.md) | Before a pull request, or when you ask for a code review | Small change: the built-in `code-review`. Big or risky change: three fresh reviewers (security, correctness, speed and house rules) who see the code and the rules but not the author's reasoning, then one checker per finding that proves it with a temporary failing test or drops it. Confirmed problems are fixed with a test. Never starts anything billed on top of normal use. |
+| [ship-step](skills/ship-step/SKILL.md) | When you ask to commit, open a pull request or finish a step | Makes sure only this step's work is staged, runs the review, all checks and browser tests, updates the docs and notes, scans for secrets, splits the work into Conventional Commits, opens the pull request with security and performance notes, and waits for CI. Merges only when you ask. |
+
+## What they assume
+
+They were written for a Laravel project run with [Sail](https://laravel.com/docs/sail) (Docker), and expect:
+
+- **Helper scripts in the project's `bin/` folder** for several agents sharing one folder and one set of containers: `agent-test` (tests on an agent's own database), `browser-test` (browser tests behind a lock), `sync-check` (finds edits Docker Desktop missed) and `lint-files`. See [Procurement Hyperspace's `bin/`](https://github.com/joni-dot/laravel-procurement-hyperspace/tree/main/bin).
+- **`composer ci:check`** running every check, and real-browser tests started by `tests/Browser/run.sh`.
+- **A `CLAUDE.md`** with a "Things that are easy to break" list, and a **status file in Claude's memory** that records what's done and what the user decided.
+- **The `gh` CLI**, signed in, for pull requests and CI.
+
+For another stack, keep the method and change the commands.
+
+## Install
+
+```bash
+git clone https://github.com/joni-dot/claude-skills.git
+cd claude-skills
+./install.sh
+```
+
+`install.sh` links each skill into `~/.claude/skills/`, so a `git pull` updates them. It doesn't replace a skill folder that's already there: move it away first.
+
+## Not included
+
+A `browser-test` skill also exists, but it lists one project's roles and test folders, so it belongs in that project's `.claude/skills/` folder.
+
+## Licence
+
+[MIT](LICENSE)
