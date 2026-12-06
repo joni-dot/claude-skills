@@ -14,6 +14,11 @@ Read CLAUDE.md first and follow it. Copy the style of the existing code closest 
 - <policy methods>
 - <seeded records for browser tests, and which agent uses which>
 
+## Order of work
+1. Write the access tests for your routes first, from the README and the user decisions above: every role, another company's record and a signed-out visitor, asserting on what each response contains. Include a role that is allowed in: a refusal test passes before the route exists, so only an allowed role proves anything.
+2. Run them and see them fail. Write unit tests first for any business rule you add, the same way.
+3. Build the routes, controllers and pages until they pass. Pages are built first and get their browser test afterwards, because their layout changes while you build.
+
 ## Working next to other agents in the same folder
 - <Agent A: part>. <Agent B: part>. <Agent C: part>.
 - Shared files: <list>. Edit them with small, unique Edit-tool replacements. If an edit fails because the file changed, read it again and retry. Never rewrite or reformat a whole shared file.
@@ -31,7 +36,7 @@ Read CLAUDE.md first and follow it. Copy the style of the existing code closest 
 ## Final report (your last message, which the lead reads)
 - files created and changed
 - decisions you made and why
-- test commands you ran, with results (feature, PHPStan, TypeScript, browser)
+- test commands you ran, with results (feature, PHPStan, TypeScript, browser), including the failing run of your access tests before the code
 - anything unfinished or worrying, including things another agent should know
 - a short security check and a short performance check (with numbers when you measured)
 - the README text you suggest

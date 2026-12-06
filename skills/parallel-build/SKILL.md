@@ -28,8 +28,8 @@ git status --short; git branch --show-current; docker info >/dev/null && echo do
 Agents need a fixed base to build on; if they design the schema in parallel, they collide. Before spawning anyone, build and test:
 
 - migrations, models, relations, factories (with states other tests will need)
-- the core business rules as plain classes in one place, with unit tests (for example `app/Scheduling`), so no agent re-implements them in a controller or in Vue
-- new policy methods
+- the core business rules as plain classes in one place (for example `app/Scheduling`), so no agent re-implements them in a controller or in Vue. Write their unit tests first, from the README and the user's decisions, run them and see them fail, then write the classes: tests written after the code tend to check what the code does, mistakes included
+- new policy methods, the same way: tests first
 - test seed data each agent needs. Give every agent whose browser tests change data **its own seeded record** (for example its own project), so their tests can't disturb each other. Update `tests/Browser/support/test-data.ts` to match.
 - texts the foundation adds go into `lang/en.json`
 
@@ -45,7 +45,7 @@ Run the full tests and PHPStan. If a result makes no sense, run `bin/sync-check 
 ## 5. Brief and spawn
 
 - Copy [brief-template.md](brief-template.md) into the session scratchpad and fill in every `<…>`: the user's decisions, what the foundation provides (file paths and method names), the parts and shared files.
-- Each agent's prompt is short: "You are Agent X. Read the brief at <path> and CLAUDE.md. Your test database name is x." Then its part in detail: routes and their permission, validation rules, the pages and what they show, the feature tests to write (including access for every role and query counts), and which seeded record its browser test uses.
+- Each agent's prompt is short: "You are Agent X. Read the brief at <path> and CLAUDE.md. Your test database name is x." Then its part in detail: routes and their permission, validation rules, the pages and what they show, the feature tests to write (including access for every role and query counts), and which seeded record its browser test uses. Spell out the access each role gets, because the agent writes those tests first.
 - Spawn all agents **in one message**, `subagent_type: general-purpose`, `run_in_background: true`.
 - While they work, update the status file. Don't do their work yourself.
 
