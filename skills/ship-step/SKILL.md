@@ -28,7 +28,17 @@ Run the **qa-test** skill when the branch changes something a person sees or doe
 
 ## 4. Checks
 
-Run these one after the other, because `ci:check` and the browser tests share the `testing` database:
+If the project has `bin/check-changed`, run it (timeout 15 minutes):
+
+```bash
+./vendor/bin/sail composer lint              # PHP style (whole project: only when no agent is running)
+./vendor/bin/sail pnpm run check:fix         # frontend style and lint
+bin/check-changed                            # quick checks + the PHP and browser tests the changes can affect
+```
+
+It runs every quick check (frontend, TypeScript, Pint, PHPStan) and only the tests the branch's changes can affect; `--list` on `bin/test-changed` or `bin/browser-test --changed` shows which, and why. Don't also run `composer ci:check` or every browser test here: GitHub runs every test on the pull request (step 9), and only a passing run can be merged. Run everything locally only when the user asks.
+
+Without `bin/check-changed`, run these one after the other, because `ci:check` and the browser tests share the `testing` database:
 
 ```bash
 bin/sync-check --fix                         # Docker Desktop sometimes misses edits
@@ -40,7 +50,7 @@ bin/browser-test                             # all browser tests, timeout 10 min
 
 Without the `bin/` scripts, compare `sha256sum` on the host and in the container by hand, and run `tests/Browser/run.sh`.
 
-Fix what fails, then run the failed check again. Report test counts as they really are.
+Fix what fails, then run the failed check again. Report test counts as they really are, and say which tests ran: the affected ones here, every one on GitHub.
 
 ## 5. Docs and notes
 
@@ -83,6 +93,8 @@ Run in the background and carry on:
 ```bash
 gh pr checks <number> --watch --interval 30 >/dev/null 2>&1; gh pr checks <number>
 ```
+
+This is the run of every test. If a test fails that the local checks didn't run, fix it with a commit on the branch, push, and watch again; then add the path that should have picked it to the selection rules (`tests/Impact`) with a test, so it is picked next time.
 
 When it finishes, tell the user the result and the pull request link. Record the commit hashes, the pull request link and the check result in the status file.
 
