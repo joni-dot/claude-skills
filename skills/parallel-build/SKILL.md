@@ -5,7 +5,7 @@ description: Plan and build a big step (a roadmap step, or a feature that needs 
 
 # Build a step with parallel agents
 
-The goal is speed without collisions. All agents share one project folder and one set of Docker containers (the containers only see the main folder, so agents can't use git worktrees to run tests). The rules below exist because each one was a real problem once.
+The goal is speed without collisions. The agents of one step share one project folder and one set of Docker containers, each with its own test database. Separate features or changes don't share a folder: each gets a workspace of its own (the **workspace** skill, `bin/workspace`). The rules below exist because each one was a real problem once.
 
 ## 1. Check the folder before touching anything
 
@@ -13,7 +13,7 @@ The goal is speed without collisions. All agents share one project folder and on
 git status --short; git branch --show-current; docker info >/dev/null && echo docker up
 ```
 
-- If there are uncommitted changes you didn't make, another session is working here. **Don't switch or create branches in this folder**: `git switch` takes their work along and moves their checkout. Tell the user and ask how to go on.
+- If there are uncommitted changes you didn't make, another session is working here. **Don't switch or create branches in this folder**: `git switch` takes their work along and moves their checkout. Build the step in a workspace of its own instead (the **workspace** skill: `bin/workspace new <name> feat/<name>`), and run every command below from that folder. Without `bin/workspace`, tell the user and ask how to go on.
 - If Docker isn't running: `systemctl --user start docker-desktop`, wait for `docker info`, then `./vendor/bin/sail up -d`.
 - Check that the helper scripts exist: `ls bin/agent-test bin/browser-test bin/sync-check bin/lint-files`. If they're missing (for example in SRM), offer to add them first in their own `chore/` branch; they are in the PPR repo (`joni-dot/laravel-ppr`, folder `bin/`).
 
@@ -65,6 +65,6 @@ Report to the user in plain language: what was built, decisions you made and why
 ## Known pitfalls
 
 - Run `artisan wayfinder:generate --with-form`. Without `--with-form`, the `.form` helpers disappear for everyone.
-- A feature test that renders a new Inertia page needs a frontend build, because the page must be in the Vite manifest. Build under the browser lock so it never runs during a browser test run: `flock "$(git rev-parse --git-common-dir)/browser-test.lock" ./vendor/bin/sail pnpm run build`.
+- A feature test that renders a new Inertia page needs a frontend build, because the page must be in the Vite manifest. Build under the build lock the browser tests and QA copies also take, so no build runs during theirs: `flock "$(git rev-parse --git-dir)/frontend-build.lock" ./vendor/bin/sail pnpm run build --emptyOutDir=false` (in a project whose scripts still lock in `--git-common-dir`, use that).
 - Docker Desktop misses edits made by replacing a file (`sed -i`, some editors). `bin/sync-check --fix` rewrites the file in place. Never run `sail down` while other agents are working.
 - `ci:check` and the browser tests both use the `testing` database. Agents never run either: they use `bin/agent-test` and `bin/browser-test`.
