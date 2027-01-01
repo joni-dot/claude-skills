@@ -23,10 +23,10 @@ Read CLAUDE.md first and follow it. Copy the style of the existing code closest 
 - <Agent A: part>. <Agent B: part>. <Agent C: part>.
 - Shared files: <list>. Edit them with small, unique Edit-tool replacements. If an edit fails because the file changed, read it again and retry. Never rewrite or reformat a whole shared file.
 - Do NOT edit README.md or CLAUDE.md. Put the documentation you'd add (plain language, short) in your final report.
-- Tests, on YOUR OWN database (created on first use): `bin/agent-test <your name> --filter=<Class>` while you build. Once, before your final report: `bin/test-changed --agent <your name>`, which runs every PHP test the changes in this folder can affect (`--list` shows which). It sees the other agents' changes too, so a failure in their unfinished part isn't yours to fix: name it in your report. Never run plain `sail artisan test`, `composer ci:check` or `bin/test-changed` without `--agent`; they use the shared test databases.
+- Tests, on YOUR OWN database (created on first use): `bin/agents/agent-test <your name> --filter=<Class>` while you build. Once, before your final report: `bin/test-changed --agent <your name>`, which runs every PHP test the changes in this folder can affect (`--list` shows which). It sees the other agents' changes too, so a failure in their unfinished part isn't yours to fix: name it in your report. Never run plain `sail artisan test`, `composer ci:check` or `bin/test-changed` without `--agent`; they use the shared test databases.
 - PHPStan: `./vendor/bin/sail composer exec phpstan -- analyse --no-progress --memory-limit=1G`. Errors in other agents' files aren't yours to fix.
 - TypeScript: `./vendor/bin/sail pnpm run types:check`.
-- Format and lint only your own files: `bin/lint-files <files...>`.
+- Format and lint only your own files: `bin/agents/lint-files <files...>`.
 - `TranslationsTest` may fail because of another agent's unfinished texts; make sure none of the failures are yours.
 - Browser tests: `bin/browser-test <your spec path>`. It waits while another agent's run is going on. The run builds the frontend; if the build fails in someone else's file, wait a minute and retry. Don't fix other agents' files.
 - If a result makes no sense, run `bin/sync-check --fix` (Docker Desktop sometimes misses an edit). Never run `sail down`.

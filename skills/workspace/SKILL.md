@@ -1,6 +1,6 @@
 ---
 name: workspace
-description: Work on several features or changes at the same time in a Laravel + Sail project such as Procurement Hyperspace - each change gets a workspace of its own (a git worktree with its own containers, database and ports, made by bin/workspace), worked on by its own Claude session or a background agent. Use when the user wants to start something while another job or session is busy, asks to build several things in parallel, or when the main folder holds someone else's uncommitted work. Covers creating, working in, finishing and removing workspaces, and the limits of the computer.
+description: Work on several features or changes at the same time in a Laravel + Sail project such as Procurement Hyperspace - each change gets a workspace of its own (a git worktree with its own containers, database and ports, made by bin/agents/workspace), worked on by its own Claude session or a background agent. Use when the user wants to start something while another job or session is busy, asks to build several things in parallel, or when the main folder holds someone else's uncommitted work. Covers creating, working in, finishing and removing workspaces, and the limits of the computer.
 ---
 
 # Work in a workspace
@@ -12,21 +12,21 @@ Use one workspace per change. The main folder stays as it is, usually for the ch
 ## 1. Check
 
 ```bash
-ls bin/workspace                     # the project has workspaces
-bin/workspace list                   # the workspaces that exist, their branches and whether they run
+ls bin/agents/workspace                     # the project has workspaces
+bin/agents/workspace list                   # the workspaces that exist, their branches and whether they run
 docker stats --no-stream --format '{{.Name}} {{.MemUsage}}'   # what the running containers use
 ```
 
-- Without `bin/workspace`: offer to add it on a `chore/` branch, copied from Procurement Hyperspace (`joni-dot/laravel-procurement-hyperspace`, `bin/workspace`, and the per-checkout build and test map locks in `bin/qa-app`, `bin/test-changed`, `tests/Browser/run.sh`). Don't start the parallel work until it exists.
-- **Memory is the limit.** Docker Desktop's memory is fixed in its settings (Settings > Resources > Memory; `docker info --format '{{.MemTotal}}'` shows it). A workspace that is only running takes about 400 MB; one running tests takes 1 to 2 GB. With 4 GB, one change at a time can test; with 8 GB, about three. If the total would go past what Docker has, stop an idle workspace first (`bin/workspace stop <name>`), or suggest more memory for Docker to the user: changing it restarts Docker, which cuts off every running test, so only while no session is testing.
+- Without `bin/agents/workspace`: offer to add it on a `chore/` branch, copied from Procurement Hyperspace (`joni-dot/laravel-procurement-hyperspace`, `bin/agents/workspace`, and the per-checkout build and test map locks in `bin/agents/qa-app`, `bin/test-changed`, `tests/Browser/run.sh`). Don't start the parallel work until it exists.
+- **Memory is the limit.** Docker Desktop's memory is fixed in its settings (Settings > Resources > Memory; `docker info --format '{{.MemTotal}}'` shows it). A workspace that is only running takes about 400 MB; one running tests takes 1 to 2 GB. With 4 GB, one change at a time can test; with 8 GB, about three. If the total would go past what Docker has, stop an idle workspace first (`bin/agents/workspace stop <name>`), or suggest more memory for Docker to the user: changing it restarts Docker, which cuts off every running test, so only while no session is testing.
 
 ## 2. Create it
 
 From the main folder or any workspace (timeout 10 minutes; the first one copies `vendor/` and `node_modules/`):
 
 ```bash
-bin/workspace new <name> <type>/<short-name>              # a new branch from origin/main, or an existing branch
-bin/workspace new <name> <type>/<short-name> --demo-data  # also the large demo data, a few minutes more
+bin/agents/workspace new <name> <type>/<short-name>              # a new branch from origin/main, or an existing branch
+bin/agents/workspace new <name> <type>/<short-name> --demo-data  # also the large demo data, a few minutes more
 ```
 
 - `<name>`: short, lowercase letters and digits, for example `export` or `sso`. The branch follows the project's naming (`feat/csv-export`).
@@ -50,7 +50,7 @@ Several workspaces with several agents can run at once, within the memory limit 
 
 ## 4. Inside a workspace
 
-- Everything runs from the workspace folder: `./vendor/bin/sail ...`, `bin/check-changed`, `bin/agent-test`, `bin/qa-app`. The `sail` commands and `docker compose` reach the workspace's own containers, because its `.env` sets `COMPOSE_PROJECT_NAME`.
+- Everything runs from the workspace folder: `./vendor/bin/sail ...`, `bin/check-changed`, `bin/agents/agent-test`, `bin/agents/qa-app`. The `sail` commands and `docker compose` reach the workspace's own containers, because its `.env` sets `COMPOSE_PROJECT_NAME`.
 - Browser tests run one at a time on the whole computer: a run in another workspace makes `bin/browser-test` wait. Builds and the PHP test map are per workspace.
 - **Main moves on.** When the branch needs main's newer work: `git fetch && git merge origin/main` (or rebase if the branch isn't pushed yet), then `./vendor/bin/sail composer install`, `./vendor/bin/sail pnpm install` and `./vendor/bin/sail artisan migrate --database=owner`.
 - **The status file is shared.** Every session reads and writes the same memory. Keep one line per workspace under a `WORKSPACES` heading (name, branch, what it does, its state) and change only your own line. Read the file just before editing it, because another session may have changed it.
@@ -62,17 +62,17 @@ Several workspaces with several agents can run at once, within the memory limit 
 2. After the merge, from the main folder or another workspace:
 
    ```bash
-   bin/workspace remove <name>      # containers, database and folder; refuses with uncommitted or unpushed work
+   bin/agents/workspace remove <name>      # containers, database and folder; refuses with uncommitted or unpushed work
    git branch -d <branch>           # the merged branch
    ```
 
    Don't `git switch main` inside a workspace: main is usually checked out in the main folder, and the workspace is removed anyway.
 3. Update the workspace's line in the status file: merged, and the next step.
 
-`bin/workspace stop <name>` frees memory for a workspace that waits (for review, or for the user); `bin/workspace start <name>` brings it back, also after Docker restarted.
+`bin/agents/workspace stop <name>` frees memory for a workspace that waits (for review, or for the user); `bin/agents/workspace start <name>` brings it back, also after Docker restarted.
 
 ## Known pitfalls
 
-- `bin/workspace remove --force` throws away uncommitted changes and keeps only the branch's commits. Use it only when the user says the work can go.
+- `bin/agents/workspace remove --force` throws away uncommitted changes and keeps only the branch's commits. Use it only when the user says the work can go.
 - A workspace's database starts with only `db:seed` (the Demo Company, test@example.com / password). Performance checks against the large demo data need `--demo-data`, or the demo seeders run there later.
-- Ports are the main folder's plus 10 per slot (at most 9 workspaces). If another program on the computer already uses one, `new` fails while starting the containers: change that port in the workspace's `.env` (and `APP_URL` with `APP_PORT`), then run the same `bin/workspace new` again. The ports are written only once, so the change stays.
+- Ports are the main folder's plus 10 per slot (at most 9 workspaces). If another program on the computer already uses one, `new` fails while starting the containers: change that port in the workspace's `.env` (and `APP_URL` with `APP_PORT`), then run the same `bin/agents/workspace new` again. The ports are written only once, so the change stays.

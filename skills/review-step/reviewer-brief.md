@@ -10,7 +10,7 @@ You are reviewing someone else's change. You know nothing about why it was writt
 
 ## How to work
 - Read only, except temporary tests. Do NOT edit project files, commit, push, switch branches, or run `git stash` / `git checkout -- .`.
-- You may prove a suspicion with a temporary test in `tests/Feature/ReviewTmp/<YourName>Test.php`, run with `bin/agent-test <your name> --filter=<YourName>Test`. Delete the file when done and run `bin/agent-test --drop <your name>`.
+- You may prove a suspicion with a temporary test in `tests/Feature/ReviewTmp/<YourName>Test.php`, run with `bin/agents/agent-test <your name> --filter=<YourName>Test`. Delete the file when done and run `bin/agents/agent-test --drop <your name>`.
 - Never run `composer ci:check`, plain `sail artisan test`, browser tests or `sail down`; other agents share the containers.
 - Demo data for speed questions: <demo project and size, e.g. DEMO957, 2,638 packages>. Measure with <how, e.g. a temporary test counting queries with DB::enableQueryLog()>.
 - Look hard at your lens only. Other reviewers cover the other lenses.

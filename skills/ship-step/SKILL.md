@@ -15,7 +15,7 @@ git status --short
 git fetch
 ```
 
-Every changed file must be part of this step. If you see changes you didn't make, another session may share the folder: stop and ask. Don't switch branches here and don't stage someone else's files. In a workspace (`bin/workspace`, see the **workspace** skill), run every step from the workspace's folder.
+Every changed file must be part of this step. If you see changes you didn't make, another session may share the folder: stop and ask. Don't switch branches here and don't stage someone else's files. In a workspace (`bin/agents/workspace`, see the **workspace** skill), run every step from the workspace's folder.
 
 ## 2. Review
 
@@ -123,4 +123,4 @@ gh pr merge <number> --merge
 git switch main && git pull && git branch -d <branch>
 ```
 
-Switch branches only if `git status` shows no one else's uncommitted work. In a workspace, don't switch at all: remove it from another folder instead (`bin/workspace remove <name>`, then `git branch -d <branch>`). Then mark the step merged in the status file and name the next step.
+Switch branches only if `git status` shows no one else's uncommitted work. In a workspace, don't switch at all: remove it from another folder instead (`bin/agents/workspace remove <name>`, then `git branch -d <branch>`). Then mark the step merged in the status file and name the next step.

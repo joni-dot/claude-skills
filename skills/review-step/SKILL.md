@@ -47,12 +47,12 @@ When all three have reported:
 1. Merge duplicates (same root cause = one finding). Drop findings outside the branch's changes unless the branch makes them worse.
 2. For each remaining finding spawn one checker, all in one message, default model. Give it only: the file and line, the claimed problem and the failure scenario, the project path and the test commands from the brief. **Don't pass on the reviewer's severity, confidence or name.** Prompt:
 
-   > You are checker <k> (test database name `k<n>`). Read CLAUDE.md in <project path>. A reviewer claims: <claim + scenario + file:line>. Try to prove it. Best proof is a temporary test in `tests/Feature/ReviewTmp/K<n>Test.php` (or `tests/Unit/ReviewTmp/`) that fails because of the problem; run it with `bin/agent-test k<n> --filter=K<n>Test`. Then delete the test file and run `bin/agent-test --drop k<n>`. Don't change any other file, don't commit, don't switch branches, never run `ci:check`, plain `artisan test` or `sail down`. Answer: CONFIRMED (with the failing assertion), REFUTED (why the scenario can't happen, with file:line), or PLAUSIBLE (can't be shown by a test, e.g. browser-only or timing; give your reasoning). Add severity high/medium/low from the user's point of view, and the smallest fix you'd suggest.
+   > You are checker <k> (test database name `k<n>`). Read CLAUDE.md in <project path>. A reviewer claims: <claim + scenario + file:line>. Try to prove it. Best proof is a temporary test in `tests/Feature/ReviewTmp/K<n>Test.php` (or `tests/Unit/ReviewTmp/`) that fails because of the problem; run it with `bin/agents/agent-test k<n> --filter=K<n>Test`. Then delete the test file and run `bin/agents/agent-test --drop k<n>`. Don't change any other file, don't commit, don't switch branches, never run `ci:check`, plain `artisan test` or `sail down`. Answer: CONFIRMED (with the failing assertion), REFUTED (why the scenario can't happen, with file:line), or PLAUSIBLE (can't be shown by a test, e.g. browser-only or timing; give your reasoning). Add severity high/medium/low from the user's point of view, and the smallest fix you'd suggest.
 
 3. With more than 8 findings, group findings in the same file into one checker so there are at most 8.
 4. Afterwards `ls tests/*/ReviewTmp 2>/dev/null` must be empty; remove the folders.
 
-Without `bin/agent-test`: checkers prove by reading code only and give a concrete scenario; offer the user to add the script on a `chore/` branch, from Procurement Hyperspace (`joni-dot/laravel-procurement-hyperspace`, folder `bin/`).
+Without `bin/agents/agent-test`: checkers prove by reading code only and give a concrete scenario; offer the user to add the script on a `chore/` branch, from Procurement Hyperspace (`joni-dot/laravel-procurement-hyperspace`, folder `bin/agents/`).
 
 ## 4. Fix
 

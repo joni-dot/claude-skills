@@ -14,14 +14,14 @@ What should happen: README.md, especially <sections>, and its security rules. Wh
 ## Your tools
 
 - Read `tests/Qa/support/qa.ts` (the helpers) and `tests/Browser/support/test-data.ts` (the accounts, companies, projects and records the copy starts with; all passwords are `password`).
-- Write Playwright scripts (TypeScript) in `tests/Qa/.work/<name>/` and run them: `bin/qa-app run <name> tests/Qa/.work/<name>/<script>.ts`. Import the helpers with `import { … } from '../../support/qa.ts';` and the Playwright API from `@playwright/test`. Use roles, labels and visible text to find things, the way a person finds them.
+- Write Playwright scripts (TypeScript) in `tests/Qa/.work/<name>/` and run them: `bin/agents/qa-app run <name> tests/Qa/.work/<name>/<script>.ts`. Import the helpers with `import { … } from '../../support/qa.ts';` and the Playwright API from `@playwright/test`. Use roles, labels and visible text to find things, the way a person finds them.
 - `openBrowser('chromium' | 'firefox' | 'webkit')`, `signedInPage(browser, 'admin' | 'buyer' | 'viewer' | 'manager' | 'platform' | {email, password})`, options `{ device: 'iPhone 15' }` or `{ viewport }`.
 - `screenshot(page, name)` returns a path: look at it with the Read tool. Look at the screen often; layout problems only show there.
-- `problemsOn(page)`: console errors and failed requests since the last call. Check it after every step. For a 500, `bin/qa-app logs <name>` shows the server's error.
+- `problemsOn(page)`: console errors and failed requests since the last call. Check it after every step. For a 500, `bin/agents/qa-app logs <name>` shows the server's error.
 - `accessibilityProblems(page)`: axe-core's WCAG 2.1 A/AA problems on the page as it is now. Run it on every page, and again with each dialog or menu open.
 - `emailsTo(address)`: the emails Mailpit holds for an address, with their links. Mailpit is shared with other testers: use addresses of your own, like `<name>-invite1@qa.example`.
-- `bin/qa-app artisan <name> schedule:run` runs the timed jobs (reminders, risk checks) once.
-- `bin/qa-app reset <name>` starts your copy over with fresh data, and signs everyone out. Use it when your own changes get in the way.
+- `bin/agents/qa-app artisan <name> schedule:run` runs the timed jobs (reminders, risk checks) once.
+- `bin/agents/qa-app reset <name>` starts your copy over with fresh data, and signs everyone out. Use it when your own changes get in the way.
 
 ## How to test
 
@@ -40,7 +40,7 @@ Not findings: errors with the URL of the page your script had just left (an inte
 ## Rules
 
 - Don't read or change the app's code to decide what is right; the README is the spec. Don't change any file outside `tests/Qa/.work/<name>/`.
-- Don't commit, push, switch branches or run `git stash`. Never run `composer ci:check`, the browser tests, `sail down`, or `bin/qa-app` for another tester's copy.
+- Don't commit, push, switch branches or run `git stash`. Never run `composer ci:check`, the browser tests, `sail down`, or `bin/agents/qa-app` for another tester's copy.
 - Only use your own copy at `localhost:8001`. No outside sites, no load tests.
 - Use made-up data only, like the test data.
 
