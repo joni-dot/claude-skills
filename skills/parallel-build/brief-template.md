@@ -1,6 +1,6 @@
 # <Project> <step> – shared brief for parallel agents
 
-App: <absolute project path> (<stack, e.g. Laravel 13, Inertia v3, Vue 3 + TS, Tailwind 4, PostgreSQL 18, Sail/Docker>).
+App: <absolute project path> (<stack, e.g. Laravel 13, Inertia v3, Vue 3 + TS, Tailwind 4, PostgreSQL 19, Sail/Docker>).
 Branch `<branch>` is checked out. Do NOT commit, push, switch branches, or run `git stash` or `git checkout -- .`.
 Read CLAUDE.md first and follow it. Copy the style of the existing code closest to your part: <2–4 example files>.
 
@@ -23,7 +23,7 @@ Read CLAUDE.md first and follow it. Copy the style of the existing code closest 
 - <Agent A: part>. <Agent B: part>. <Agent C: part>.
 - Shared files: <list>. Edit them with small, unique Edit-tool replacements. If an edit fails because the file changed, read it again and retry. Never rewrite or reformat a whole shared file.
 - Do NOT edit README.md or CLAUDE.md. Put the documentation you'd add (plain language, short) in your final report.
-- Tests, on YOUR OWN database (created on first use): `bin/agent-test <your name> --filter=<Class>`. Never run plain `sail artisan test` or `composer ci:check`; they use the shared `testing` database.
+- Tests, on YOUR OWN database (created on first use): `bin/agent-test <your name> --filter=<Class>` while you build. Once, before your final report: `bin/test-changed --agent <your name>`, which runs every PHP test the changes in this folder can affect (`--list` shows which). It sees the other agents' changes too, so a failure in their unfinished part isn't yours to fix: name it in your report. Never run plain `sail artisan test`, `composer ci:check` or `bin/test-changed` without `--agent`; they use the shared test databases.
 - PHPStan: `./vendor/bin/sail composer exec phpstan -- analyse --no-progress --memory-limit=1G`. Errors in other agents' files aren't yours to fix.
 - TypeScript: `./vendor/bin/sail pnpm run types:check`.
 - Format and lint only your own files: `bin/lint-files <files...>`.

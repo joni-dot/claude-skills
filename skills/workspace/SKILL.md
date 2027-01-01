@@ -17,7 +17,7 @@ bin/workspace list                   # the workspaces that exist, their branches
 docker stats --no-stream --format '{{.Name}} {{.MemUsage}}'   # what the running containers use
 ```
 
-- Without `bin/workspace` (for example in SRM or PPR): offer to add it on a `chore/` branch, copied from Procurement Hyperspace (`joni-dot/laravel-procurement-hyperspace`, `bin/workspace`, and the per-checkout build and test map locks in `bin/qa-app`, `bin/test-changed`, `tests/Browser/run.sh`). Don't start the parallel work until it exists.
+- Without `bin/workspace`: offer to add it on a `chore/` branch, copied from Procurement Hyperspace (`joni-dot/laravel-procurement-hyperspace`, `bin/workspace`, and the per-checkout build and test map locks in `bin/qa-app`, `bin/test-changed`, `tests/Browser/run.sh`). Don't start the parallel work until it exists.
 - **Memory is the limit.** Docker Desktop's memory is fixed in its settings (Settings > Resources > Memory; `docker info --format '{{.MemTotal}}'` shows it). A workspace that is only running takes about 400 MB; one running tests takes 1 to 2 GB. With 4 GB, one change at a time can test; with 8 GB, about three. If the total would go past what Docker has, stop an idle workspace first (`bin/workspace stop <name>`), or suggest more memory for Docker to the user: changing it restarts Docker, which cuts off every running test, so only while no session is testing.
 
 ## 2. Create it
@@ -39,7 +39,7 @@ Pick one and tell the user which and why:
 
 **A. Its own Claude session (best for a feature the user wants to follow or decide things in).** Give the user the exact way to open it, for example `code <folder>` for a new VS Code window, then start Claude there; or `cd <folder> && claude` in a terminal. That session reads the same CLAUDE.md and skills and uses parallel-build, ship-step and the others as usual. If it doesn't see the project's memory, it reads the status file from the main folder's memory folder.
 
-**B. A background agent from this session (for a change whose decisions are already made).** Ask the user every question the change needs first: the agent can't ask. Spawn `general-purpose` with `run_in_background: true` and a brief that says:
+**B. A background agent from this session (for a change whose decisions are already made).** Ask the user every question the change needs first: the agent can't ask. Spawn a `general-purpose` agent (it runs in the background) with a brief that says:
 
 - Work only in `<folder>`, on branch `<branch>`, which is checked out there. Start every shell command with `cd <folder> &&`. Never touch the main folder or another workspace, and never switch branches.
 - Read CLAUDE.md and the README sections the change touches. Follow the house rules: tests first for access and business rules, then the code.

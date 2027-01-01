@@ -20,10 +20,10 @@ parallel-build ──► ship-step ──► (review-step, then qa-test) ──�
 
 They were written for a Laravel project run with [Sail](https://laravel.com/docs/sail) (Docker), and expect:
 
-- **Helper scripts in the project's `bin/` folder** for several agents sharing one folder and one set of containers: `agent-test` (tests on an agent's own database), `browser-test` (browser tests behind a lock), `sync-check` (finds edits Docker Desktop missed) and `lint-files`. See [Procurement Hyperspace's `bin/`](https://github.com/joni-dot/laravel-procurement-hyperspace/tree/main/bin).
+- **Helper scripts in the project's `bin/` folder** for several agents sharing one folder and one set of containers: `agent-test` (tests on an agent's own database), `browser-test` (browser tests behind a lock), `sync-check` (finds edits Docker Desktop missed), `lint-files` (formats only the given files), and `test-changed` and `check-changed` (only the tests a change can affect). See [Procurement Hyperspace's `bin/`](https://github.com/joni-dot/laravel-procurement-hyperspace/tree/main/bin).
 - **`bin/workspace`** for `workspace`: a worktree per change with containers of its own, named by `COMPOSE_PROJECT_NAME` in its `.env`.
 - **`bin/qa-app` and `tests/Qa/support/qa.ts`** for `qa-test`: a copy of the app per tester on a database of its own, and helpers for signing in, screenshots, axe-core and emails.
-- **`composer ci:check`** running every check, and real-browser tests started by `tests/Browser/run.sh`.
+- **`composer ci:check`** running every check (on GitHub for every pull request), and real-browser tests started by `tests/Browser/run.sh`.
 - **A `CLAUDE.md`** with a "Things that are easy to break" list, and a **status file in Claude's memory** that records what's done and what the user decided.
 - **The `gh` CLI**, signed in, for pull requests and CI.
 
