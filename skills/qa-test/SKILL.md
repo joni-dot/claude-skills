@@ -95,9 +95,10 @@ To the user, in plain language: what was found, what was fixed, which suggestion
 ## Known pitfalls
 
 - Errors with the URL of the page a script just left (a font or the page itself "failed to load") come from leaving mid-load, not from a bug. Retest on the page itself before reporting.
-- A page is empty in a screenshot taken before its data arrived; `screenshot()` waits for the network to settle, but a page that loads in parts may need a wait for a heading or a row.
+- A page is empty in a screenshot taken before its data arrived; `screenshot()` waits until the page has settled, but a page that loads in parts may need a wait for a heading or a row.
 - A rebuild of the frontend (browser tests, another `start`) swaps the script files under a running copy: a page that then fails to load a script needs a reload, not a finding.
 - A stopped session loses the testers' last messages. They write findings to `findings.md` as they go; if a pass was stopped, read those files before deciding to rerun anything.
+- QA scripts are most of a tester's waiting time. Signing in through the form and fixed waits were most of a script's; the brief says how to avoid both.
 - The copies share Mailpit: testers use email addresses of their own (`<name>-…@qa.example`) and read only those.
 - A copy can't test rate limits if its cache lives in memory, and shared seeded addresses make emails indistinguishable between copies. Leave those to automated tests, or give one tester the job alone.
 - The browser test data was made for the browser tests. A tester who needs more (many suppliers, a big project) makes it through the app, the way a person would, or asks for the demo company on the platform pages.

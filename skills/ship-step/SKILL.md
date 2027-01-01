@@ -1,6 +1,6 @@
 ---
 name: ship-step
-description: Finish a feature branch in a Laravel + Sail project such as Procurement Hyperspace - code review, QA testing of changed pages, final checks, browser tests, docs, status notes, split Conventional Commits, and a pull request with security and performance notes - then wait for GitHub's check. Use when the user asks to commit, open a pull request, ship, or finish a step. Merges only when the user asks.
+description: Finish a feature branch in a Laravel + Sail project such as Procurement Hyperspace - code review, QA testing of changed pages, final checks, browser tests, docs, status notes, split Conventional Commits, and a pull request with security and performance notes, opened early as a draft so GitHub tests meanwhile - then wait for GitHub's check. Use when the user asks to commit, open a pull request, ship, or finish a step. Merges only when the user asks.
 ---
 
 # Ship a step
@@ -17,17 +17,31 @@ git fetch
 
 Every changed file must be part of this step. If you see changes you didn't make, another session may share the folder: stop and ask. Don't switch branches here and don't stage someone else's files. In a workspace (`bin/agents/workspace`, see the **workspace** skill), run every step from the workspace's folder.
 
+### Open a draft pull request now
+
+GitHub's run of every test takes minutes and none of this computer's power, so start it before the review, not after. Do this only when the user asked for a pull request (asking to ship or finish a step is that; asking only for a commit is not):
+
+1. Format and run the quick checks (`composer lint`, `pnpm run check:fix`, then `./vendor/bin/sail composer check:static`, or the project's own). A draft that fails these only wastes a run.
+2. Look for secrets (step 6). **This comes before the first push, always:** what is pushed to a public repository stays readable even after it is removed.
+3. Commit in logical parts (step 7) and push.
+4. `gh pr create --draft …` with what the step does and "In progress" under Review, QA and Checks (step 8 has the command and the sections).
+5. Watch GitHub's run in the background (step 9) and go on with step 2 straight away. A test that fails there is fixed together with the review's findings.
+
+**Don't open a draft early** when the branch fixes a security hole in a product people already use and the repository is public: finish it first, and follow the project's disclosure rule. Without a draft, steps 2 to 8 work the same, and the pull request is opened in step 8.
+
 ## 2. Review
 
-Run the **review-step** skill on the branch. It decides between a small and a big review, has fixes made with tests, and gives you the Review section for the pull request. Don't open a pull request while a confirmed high or medium finding is unfixed, unless the user accepted it. Never start anything billed extra (such as `/code-review ultra`); the user starts that themselves.
+Run the **review-step** skill on the branch. It decides between a small and a big review, has fixes made with tests, and gives you the Review section for the pull request. Don't mark the pull request ready while a confirmed high or medium finding is unfixed, unless the user accepted it. Never start anything billed extra (such as `/code-review ultra`); the user starts that themselves.
 
-The work is usually not committed yet, so the review and QA compare the files as they are now, new files included, with the commit the branch started from. The review's fixes become part of the commits in step 7.
+The review and QA compare the files as they are now, new and uncommitted ones included, with the commit the branch started from. Their fixes become commits of their own (step 7). Push them together, not one by one: each push starts GitHub's run again.
 
 ## 3. QA
 
-Run the **qa-test** skill when the branch changes something a person sees or does in the browser (it decides, step 1). It gives you the QA section for the pull request, or the line saying QA wasn't needed and why. Don't open a pull request while a confirmed bug, security or serious accessibility finding is unfixed, unless the user accepted it.
+Run the **qa-test** skill when the branch changes something a person sees or does in the browser (it decides, step 1). It gives you the QA section for the pull request, or the line saying QA wasn't needed and why. Don't mark the pull request ready while a confirmed bug, security or serious accessibility finding is unfixed, unless the user accepted it.
 
 ## 4. Checks
+
+Run these here too, also when GitHub's run of the draft is green: they cover the fixes made since, and a failure shows up sooner. They can run while reviewers read, but not while someone edits the code.
 
 If the project has `bin/check-changed`, run it (timeout 15 minutes):
 
@@ -61,6 +75,8 @@ Fix what fails, then run the failed check again. Report test counts as they real
 
 ## 6. Look for secrets
 
+Before every push, the draft's first one included.
+
 ```bash
 git add -N . && git diff "$(git merge-base origin/main HEAD)" | grep -inE '^\+.*(password|secret|api[_-]?key|token|private[_-]?key)\s*[=:]' ; git reset -q
 git status --short --ignored | grep -E '\.env|\.pem|\.key' || true
@@ -78,7 +94,7 @@ Split the work into logical Conventional Commits (`type(scope): short imperative
 
 Stage explicit paths for each commit (`git add <paths>`), not `git add -A` across someone else's files. Commit with `git commit -s` when the project asks for a sign-off (the DCO in `CONTRIBUTING.md`; Procurement Hyperspace does). End each message with the attribution lines your instructions give for commits.
 
-## 8. Pull request
+## 8. Finish the pull request
 
 First take in main's newer work, if there is any, because GitHub may refuse to merge a branch that is behind:
 
@@ -96,9 +112,18 @@ gh pr create --base main --head <branch> --title "<type(scope): summary>" --body
 
 Write the body to a file in the session scratchpad. If the project has `.github/PULL_REQUEST_TEMPLATE.md`, start from it and keep all its sections, because `--body-file` replaces the template. Go through its **Definition of done** against the full list it points to (`docs/standards.md` in Procurement Hyperspace): tick only what you checked, write "n/a" where a line doesn't apply, and leave an item that isn't met unticked with the reason. End the body with the attribution line your instructions give for pull requests.
 
+With a draft open, push the last commits, replace its text with the finished body, and mark it ready:
+
+```bash
+gh api -X PATCH repos/<owner>/<repo>/pulls/<number> -F body=@<file>
+gh pr ready <number>
+```
+
 Without a template, the sections are: what the step does in plain language, **What changes** (bullets), **Security** (who can reach each new route, what data a response leaves out, what the tests cover), **Performance** (queries added, whether they grow with data, measured times and sizes), **Review** (from review-step), **QA** (from qa-test), **Checks** (test counts, browser tests), and the attribution line.
 
 ## 9. Wait for GitHub
+
+Only the run of the branch's last commit counts. If the draft's run already covered it, there is nothing to wait for.
 
 Run in the background and carry on:
 

@@ -5,7 +5,7 @@ Skills for [Claude Code](https://claude.com/claude-code) that grew out of buildi
 A skill is a folder with a `SKILL.md` file: instructions Claude loads when a task matches the skill's description. The first four cover the full path of a big change, from building it to merging it, and `workspace` lets several such changes go on at once:
 
 ```
-parallel-build ──► ship-step ──► (review-step, then qa-test) ──► pull request ──► merge when you ask
+parallel-build ──► ship-step ──► draft pull request ──► (review-step, then qa-test) ──► ready ──► merge when you ask
 ```
 
 | Skill | Use it when | What it does |
@@ -13,7 +13,7 @@ parallel-build ──► ship-step ──► (review-step, then qa-test) ──�
 | [parallel-build](skills/parallel-build/SKILL.md) | Building a roadmap step or a feature that needs database, server and pages | Asks all your decisions in one go, builds the shared foundation itself (schema, models, business rules), then splits the rest between 2–4 agents working in parallel, each with its own files and test database. Puts the results together and checks the security-relevant code itself. |
 | [review-step](skills/review-step/SKILL.md) | Before a pull request, or when you ask for a code review | Small change: the built-in `code-review`. Big or risky change: three fresh reviewers (security, correctness, speed and house rules) who see the code and the rules but not the author's reasoning, then one checker per finding that proves it with a temporary failing test or drops it. Confirmed problems are fixed with a test. Never starts anything billed on top of normal use. |
 | [qa-test](skills/qa-test/SKILL.md) | Before a pull request that changes pages, or for a full QA pass over the product | Fresh tester agents use the real app in Chrome, Firefox and Safari's engine, at desktop and phone sizes, as every role, the way a person would: odd input, double clicks, the Back button, keyboard only, an axe-core accessibility check on every page. They don't see the code; the README is their spec. Every report is reproduced before it is fixed with a test, and suggestions go to you. |
-| [ship-step](skills/ship-step/SKILL.md) | When you ask to commit, open a pull request or finish a step | Makes sure only this step's work is staged, runs the review and QA, all checks and browser tests, updates the docs and notes, scans for secrets, splits the work into Conventional Commits, opens the pull request with security and performance notes, and waits for CI. Merges only when you ask. |
+| [ship-step](skills/ship-step/SKILL.md) | When you ask to commit, open a pull request or finish a step | Makes sure only this step's work is staged, runs the review and QA, all checks and browser tests, updates the docs and notes, scans for secrets, splits the work into Conventional Commits, opens the pull request early as a draft so CI runs during the review, finishes it with security and performance notes, and waits for CI. Merges only when you ask. |
 | [workspace](skills/workspace/SKILL.md) | Starting a feature or change while another is going on, or building several at once | Gives each change a workspace of its own: a git worktree on its own branch with its own containers, database and ports, made by the project's `bin/agents/workspace`. Says who works in it (a Claude session of its own, or a background agent once the decisions are made), how to keep the shared status notes straight, how to stay within Docker's memory, and how to remove it after the merge. |
 
 ## What they assume

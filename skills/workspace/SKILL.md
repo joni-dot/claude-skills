@@ -51,7 +51,7 @@ Several workspaces with several agents can run at once, within the memory limit 
 ## 4. Inside a workspace
 
 - Everything runs from the workspace folder: `./vendor/bin/sail ...`, `bin/check-changed`, `bin/agents/agent-test`, `bin/agents/qa-app`. The `sail` commands and `docker compose` reach the workspace's own containers, because its `.env` sets `COMPOSE_PROJECT_NAME`.
-- Browser tests run one at a time on the whole computer: a run in another workspace makes `bin/browser-test` wait. Builds and the PHP test map are per workspace.
+- One browser test run at a time on the whole computer (it uses several workers of its own): a run in another workspace makes `bin/browser-test` wait. Builds and the PHP test map are per workspace.
 - **Main moves on.** When the branch needs main's newer work: `git fetch && git merge origin/main` (or rebase if the branch isn't pushed yet), then `./vendor/bin/sail composer install`, `./vendor/bin/sail pnpm install` and `./vendor/bin/sail artisan migrate --database=owner`.
 - **The status file is shared.** Every session reads and writes the same memory. Keep one line per workspace under a `WORKSPACES` heading (name, branch, what it does, its state) and change only your own line. Read the file just before editing it, because another session may have changed it.
 - Docker Desktop missing a quick edit happens here too: `bin/sync-check --fix` in the workspace.

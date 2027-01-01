@@ -15,7 +15,9 @@ What should happen: README.md, especially <sections>, and its security rules. Wh
 
 - Read `tests/Qa/support/qa.ts` (the helpers) and `tests/Browser/support/test-data.ts` (the accounts, companies, projects and records the copy starts with; all passwords are `password`).
 - Write Playwright scripts (TypeScript) in `tests/Qa/.work/<name>/` and run them: `bin/agents/qa-app run <name> tests/Qa/.work/<name>/<script>.ts`. Import the helpers with `import { … } from '../../support/qa.ts';` and the Playwright API from `@playwright/test`. Use roles, labels and visible text to find things, the way a person finds them.
-- `openBrowser('chromium' | 'firefox' | 'webkit')`, `signedInPage(browser, 'admin' | 'buyer' | 'viewer' | 'manager' | 'platform' | {email, password})`, options `{ device: 'iPhone 15' }` or `{ viewport }`.
+- `openBrowser('chromium' | 'firefox' | 'webkit')`, `signedInPage(browser, 'admin' | 'buyer' | 'viewer' | 'manager' | 'platform' | {email, password})`, options `{ device: 'iPhone 15' }`, `{ viewport }`, or `{ openAt: '/some/page' }` to start on the page you test instead of Home. It signs in without drawing the sign-in pages; to test signing in itself, open `/login` on a `newPage`.
+- `await settled(page)` after a click, typing or a visit: it waits until the page has finished. Don't use fixed waits (`waitForTimeout`) or `networkidle`: they are slower and still sometimes too short. (Check that `qa.ts` has `settled` and `openAt`; an older project may not.)
+- Put the checks that belong together in one script, and run roles or browsers that don't change each other's data side by side with `Promise.all`: every run costs a few seconds to start.
 - `screenshot(page, name)` returns a path: look at it with the Read tool. Look at the screen often; layout problems only show there.
 - `problemsOn(page)`: console errors and failed requests since the last call. Check it after every step. For a 500, `bin/agents/qa-app logs <name>` shows the server's error.
 - `accessibilityProblems(page)`: axe-core's WCAG 2.1 A/AA problems on the page as it is now. Run it on every page, and again with each dialog or menu open.

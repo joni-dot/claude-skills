@@ -58,7 +58,7 @@ When every agent has reported:
 3. Read the security-relevant code yourself, not just the reports: form requests, actions, routes and policies. Check that permissions are enforced on the server and that data the user may not see stays out of the response.
 4. Write the README and CLAUDE.md text from the agents' suggestions. Add new invariants to "Things that are easy to break".
 5. Remove the agent databases: `bin/agents/agent-test --drop a` (and b, c, and your own `lead`).
-6. Continue with the **ship-step** skill: full checks, browser tests, commits, pull request.
+6. Continue with the **ship-step** skill: a draft pull request so GitHub starts testing, review, QA, checks, and the finished pull request.
 
 Report to the user in plain language: what was built, decisions you made and why, the security and performance checks, and any question that's theirs to answer.
 
