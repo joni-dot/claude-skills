@@ -16,8 +16,12 @@ The project must have `bin/qa-app` (a copy of the app per tester, on a database 
 ## 1. Decide whether QA is needed (ship-step)
 
 ```bash
-git diff --name-only main...HEAD
+git fetch
+git diff --name-only "$(git merge-base origin/main HEAD)"   # committed and uncommitted changes
+git ls-files --others --exclude-standard                    # new files, which git diff leaves out
 ```
+
+Not `main...HEAD`: in ship-step, QA runs before the commits, and that leaves out uncommitted work.
 
 Run QA when the branch changes something a person sees or does in the browser: pages, components, layouts, web routes, controllers, policies or form requests behind a page, emails, translations. Skip it when the branch changes only the API, docs, dependencies, CI or tests, and say so in the pull request ("QA: not needed, API only"). If unsure, run it.
 
@@ -44,7 +48,7 @@ Start every copy yourself first (they share one frontend build):
 bin/qa-app start q1     # and q2, q3 ... one after the other
 ```
 
-Copy [tester-brief.md](tester-brief.md) to the session scratchpad and fill in every `<…>`, once per tester. Spawn all testers **in one message**, `subagent_type: general-purpose`, `run_in_background: true`, default model. Prompt: "You are QA tester <name>. Read the brief at <path>." While they work, don't test the same area yourself; wait.
+Copy [tester-brief.md](tester-brief.md) to the session scratchpad and fill in every `<…>`, once per tester. Spawn all testers **in one message**, `subagent_type: general-purpose`, default model (agents run in the background). Prompt: "You are QA tester <name>. Read the brief at <path>." While they work, don't test the same area yourself; wait.
 
 ## 4. Reproduce every report
 

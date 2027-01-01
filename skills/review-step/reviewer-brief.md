@@ -4,7 +4,7 @@ App: <absolute project path> (<stack>). Branch `<branch>` is checked out.
 You are reviewing someone else's change. You know nothing about why it was written this way, and that is the point: judge the code on its own.
 
 ## What to review
-- The change: `git diff main...HEAD` (file list: `git diff --stat main...HEAD`). Read the changed files in full where needed, and the code they call.
+- The change: `git diff <base>` (file list: `git diff --stat <base>`), plus the new files listed by `git ls-files --others --exclude-standard`, which the diff leaves out. Part of the work may not be committed yet, so don't use `main...HEAD`. Read the changed files in full where needed, and the code they call.
 - What it should do: the README sections <sections>, and these user decisions: <copied word for word from the status file, decisions only, no design notes>.
 - The rules: CLAUDE.md (especially "Rules for every change" and "Things that are easy to break") and the security section of README.md.
 
