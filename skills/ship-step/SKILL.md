@@ -48,10 +48,10 @@ If the project has `bin/check-changed`, run it (timeout 15 minutes):
 ```bash
 ./vendor/bin/sail composer lint              # PHP style (whole project: only when no agent is running)
 ./vendor/bin/sail pnpm run check:fix         # frontend style and lint
-bin/check-changed                            # quick checks + the PHP and browser tests the changes can affect
+bin/check-changed                            # quick checks + the PHP tests the changes can affect + the browser test files the branch edits
 ```
 
-It runs every quick check (frontend, TypeScript, Pint, PHPStan) and only the tests the branch's changes can affect; `--list` on `bin/test-changed` or `bin/browser-test --changed` shows which, and why. Don't also run `composer ci:check` or every browser test here: GitHub runs every test on the pull request (step 9), and only a passing run can be merged. Run everything locally only when the user asks.
+It runs every quick check (frontend, TypeScript, Pint, PHPStan), the PHP tests the branch's changes can affect (`bin/test-changed --list` shows which, and why) and only the browser test files the branch edits or adds. The other browser tests run on GitHub, on the draft pull request, so look at their result there. Run `bin/browser-test --changed` as well when the branch changes the browser tests' shared files (helpers, sign-in, Playwright settings): the check names those but doesn't test them. Before a heavy run, check that no other session is testing: two at once can run the computer out of memory and stop Docker. Don't also run `composer ci:check` or every browser test here: GitHub runs every test on the pull request (step 9), and only a passing run can be merged. Run everything locally only when the user asks.
 
 Without `bin/check-changed`, run these one after the other, because `ci:check` and the browser tests may share the `testing` database:
 
