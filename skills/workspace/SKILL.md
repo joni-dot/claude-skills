@@ -44,7 +44,9 @@ Pick one and tell the user which and why:
 - Work only in `<folder>`, on branch `<branch>`, which is checked out there. Start every shell command with `cd <folder> &&`. Never touch the main folder or another workspace, and never switch branches.
 - Read CLAUDE.md and the README sections the change touches. Follow the house rules: tests first for access and business rules, then the code.
 - Checks from the workspace: `bin/check-changed` before reporting done (browser tests wait their turn behind a lock shared by the whole computer).
-- Commit, push and open a pull request only if the user asked for that (then follow the ship-step skill). Otherwise leave the work uncommitted and report what was done, the check results, and open questions.
+- Follow the ship-step skill up to a pull request that is ready and green (its step 9), and **don't merge**: report the pull request, the last commit, the review, QA and check results, and open questions. If the user asked for no pull request, leave the work uncommitted and report the same.
+
+You do the merging, in this session and not in the agents, as ship-step's step 10 says: one pull request at a time, because each merge puts the others behind main and they must be tested again.
 
 Several workspaces with several agents can run at once, within the memory limit above.
 
@@ -58,7 +60,7 @@ Several workspaces with several agents can run at once, within the memory limit 
 
 ## 5. Finish
 
-1. Ship from the workspace with the **ship-step** skill (review, QA, checks, commits, pull request, waiting for GitHub). Its step 10 merges only when the user asks.
+1. Ship from the workspace with the **ship-step** skill (review, QA, checks, commits, pull request, waiting for GitHub). Its step 10 merges once every test has passed, unless the user wanted only a pull request.
 2. After the merge, from the main folder or another workspace:
 
    ```bash

@@ -67,7 +67,7 @@ When all testers have reported, start from each tester's `tests/Qa/.work/<name>/
 
 - **bug, security, accessibility (serious or critical)**: fix with a test that fails without the fix: a browser test for a page or flow, a feature test for the server. Read the security effect of each fix yourself.
 - **accessibility (moderate or minor)**: fix if small, otherwise list it as open.
-- **suggestion**: ask the user; never change behaviour on your own.
+- **suggestion**: list it in the report for the user to decide; never change behaviour on your own. In ship-step the merge doesn't wait for the answer.
 - In ship-step, fixes go on the same branch. After a full pass, group the fixes into a few branches by area (`fix/qa-suppliers` …), each through ship-step, so no pull request is too big to review.
 
 ## 6. Clean up

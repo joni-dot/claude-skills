@@ -57,10 +57,10 @@ Without `bin/agents/agent-test`: checkers prove by reading code only and give a 
 ## 4. Fix
 
 - **CONFIRMED** high or medium: fix it, with a test that fails without the fix. Read the fix's security effect yourself.
-- **CONFIRMED** low: fix it if small; otherwise ask the user whether to fix now or note it in the status file as open.
+- **CONFIRMED** low: fix it if small; otherwise note it in the status file as open and name it in the report.
 - **PLAUSIBLE**: judge it yourself by reading the code; fix if you agree, otherwise list it in the report as "not proven".
 - **REFUTED**: drop it, but count it in the report.
-- A finding that needs a decision about behaviour (what the user sees, which rule applies) is the user's: ask, don't guess.
+- A finding that needs a decision about behaviour (what the user sees, which rule applies) follows the README or what the user decided before. If neither settles it, it is the user's: ask, don't guess. In ship-step, its "How far to go" says which of these hold back the merge; the others get the most careful choice and a line in the report.
 
 Run the tests for what you changed, then continue with the full checks in ship-step (they run after this review).
 
@@ -83,7 +83,7 @@ Review an existing pull request the same way: check out its branch (only if `git
 
 - A finding two reviewers found independently, or one a reviewer already measured on real data, needs no separate checker: prove it with the fix's own test (it must fail before the fix).
 - Don't edit the code while reviewers are still reading it; wait until all three have reported.
-- A finding that is a known trade-off rather than a defect (for example "the dashboard is computed live on every visit") needs no checker: put it to the user as a choice.
+- A finding that is a known trade-off rather than a defect (for example "the dashboard is computed live on every visit") needs no checker: put it to the user as a choice in the report; the merge doesn't wait for it.
 - Timing bugs (midnight, a clock read twice) can be proved with `Carbon::setTestNow(fn () => ...)`: a closure that moves to the next day after the app's own Nth reading. Try several N, because which reading comes first decides whether the bug shows.
 - A browser test that fails only sometimes: rerun it a few times with and without the branch's changes before deciding whose it is, and keep the failing run's `tests/Browser/.output` (the next run deletes it). Its trace.zip names the step that hung.
 - PHPStan "Could not write data to cache file": someone ran it as root in the container. `./vendor/bin/sail exec laravel.test chown -R sail:sail /tmp/phpstan`.

@@ -1,9 +1,11 @@
 ---
 name: parallel-build
-description: Plan and build a big step (a roadmap step, or a feature that needs database, server and pages) with several agents working in parallel, in a Laravel + Sail project such as Procurement Hyperspace. Use when the user asks to build a roadmap step or a large feature, or asks for parallel agents. Covers asking the user's decisions first, building the shared foundation yourself, splitting work so agents don't collide, the agent brief, and putting the results together.
+description: Plan and build a big step (a roadmap step, or a feature that needs database, server and pages) with several agents working in parallel, in a Laravel + Sail project such as Procurement Hyperspace. Use when the user asks to build a roadmap step or a large feature, or asks for parallel agents. Covers asking the user's decisions first, building the shared foundation yourself, splitting work so agents don't collide, the agent brief, putting the results together, and then shipping it with ship-step, which merges once every test has passed.
 ---
 
 # Build a step with parallel agents
+
+Work on your own from the user's answers (step 2) to the merge: build, test, ship and merge without stopping to ask in between. The **ship-step** skill says which decisions you take yourself, which few are the user's, and what must have passed before the merge.
 
 The goal is speed without collisions. The agents of one step share one project folder and one set of Docker containers, each with its own test database. Separate features or changes don't share a folder: each gets a workspace of its own (the **workspace** skill, `bin/agents/workspace`). The rules below exist because each one was a real problem once.
 
@@ -20,7 +22,7 @@ git status --short; git branch --show-current; docker info >/dev/null && echo do
 ## 2. Understand, then ask once
 
 - Read the project's status file in memory (it says what's done and what was decided), CLAUDE.md, and the README sections the step touches.
-- Collect every decision that is really the user's (data that's kept, who may do what, defaults) and ask them **in one AskUserQuestion call**, recommended option first. Write the answers into the status file straight away.
+- Collect the decisions where a wrong guess would be costly and neither the README, the status file nor the request settles them: who may see or do what, what data is kept or deleted, anything that costs money or leaves our servers. Ask them **in one AskUserQuestion call**, recommended option first, because this is the last time you stop for the user. With none, don't ask. Take every other decision yourself, the most careful sensible choice. Write the answers and your own decisions into the status file straight away.
 - Branch from an up-to-date main: `git switch main && git pull && git switch -c feat/<name>`.
 
 ## 3. Build the shared foundation yourself
@@ -58,9 +60,9 @@ When every agent has reported:
 3. Read the security-relevant code yourself, not just the reports: form requests, actions, routes and policies. Check that permissions are enforced on the server and that data the user may not see stays out of the response.
 4. Write the README and CLAUDE.md text from the agents' suggestions. Add new invariants to "Things that are easy to break".
 5. Remove the agent databases: `bin/agents/agent-test --drop a` (and b, c, and your own `lead`).
-6. Continue with the **ship-step** skill: a draft pull request so GitHub starts testing, review, QA, checks, and the finished pull request.
+6. Continue with the **ship-step** skill: a draft pull request so GitHub starts testing, review, QA, checks, the finished pull request, and the merge once every test has passed.
 
-Report to the user in plain language: what was built, decisions you made and why, the security and performance checks, and any question that's theirs to answer.
+Report to the user after the merge, in plain language: what was built, decisions you made and why, the security and performance checks, and anything left open.
 
 ## Known pitfalls
 
